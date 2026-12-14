@@ -1,62 +1,78 @@
 # ASU Resume Template
 
-用一份 TOML 配置生成中文技术简历。Word 版可以继续编辑，PDF 版适合投递。姓名、经历、项目、技能和版式都在本地配置，生成时无需联网。
+Build an editable Word resume and a matching PDF from one TOML file. The single-column A4 layout is designed for Chinese technical resumes, with space for internships, open-source contributions, and skills. Once installed, the generator runs offline.
 
-[查看示例 PDF](examples/resume.pdf) · [下载可编辑 Word](examples/resume.docx?raw=true) · [阅读示例配置](asu_resume/example.toml)
+[View the sample PDF](examples/resume.pdf) · [Download the Word template](examples/resume.docx?raw=true) · [Browse the sample TOML](asu_resume/example.toml)
 
-<img src="examples/preview.png" width="690" alt="中文单栏简历示例，含教育信息、两段实习、两项开源贡献和专业技能">
+<img src="examples/preview.png" width="690" alt="One-page Chinese resume with education, two internships, two open-source projects, and technical skills">
 
-示例中的人物、经历、指标、项目及链接均为演示数据。只想用 Word 时，下载上面的文档并替换内容即可。
+The sample uses fictional experience, projects, and metrics. If you prefer to edit in Word, download the template above and replace the sample content. No installation is required.
 
-## 从模板开始
+## Quick start
 
-在 GitHub 上选择 **Use this template** 可以创建自己的副本。也可以直接克隆这个仓库。需要 Python 3.11 或更新版本。
+You need **Python 3.11 or later** to generate a resume from TOML. Choose **Use this template** on GitHub to create your own repository, or clone this one directly.
+
+### macOS and Linux
 
 ```bash
 git clone https://github.com/noxlys/asu-resume-template.git
 cd asu-resume-template
 python3 -m venv .venv
 source .venv/bin/activate
+```
+
+### Windows PowerShell
+
+```powershell
+git clone https://github.com/noxlys/asu-resume-template.git
+cd asu-resume-template
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+### Generate your first resume
+
+Run these commands in the activated environment on any platform.
+
+```bash
 python -m pip install .
 asu-resume init
 asu-resume build
 ```
 
-Windows PowerShell 下用 `py -3.11 -m venv .venv` 创建环境，运行 `.\.venv\Scripts\Activate.ps1` 激活，之后的命令相同。
+Open `dist/resume.docx` to see the result. Edit `resume.toml` and run `asu-resume build` again to apply your changes. The `init` command never overwrites an existing configuration. Each build replaces the output file, so save any manual Word edits under a different name.
 
-`init` 生成一份 `resume.toml`，不会覆盖已有文件。修改这份配置后再次执行 `asu-resume build`，就会得到 `dist/resume.docx`。每次生成都会替换同名输出，直接在 Word 里修改时请另存一份。
+**Keep personal details private.** Store your files outside the repository or in `private/`. Git ignores personal TOML files, `private/`, and `dist/` by default. Git tracks the sample configuration in `asu_resume/example.toml` and the files in `examples/`. Leave those sample files unchanged when adding your own details.
 
-**个人资料**建议放在仓库外或 `private/` 下。默认忽略个人 TOML、`private/` 和 `dist/`。仓库里的 `asu_resume/example.toml` 和 `examples/` 中的示例文件受 Git 跟踪，请勿直接用真实资料替换后提交。
+## Export a PDF
 
-## 导出 PDF
-
-安装 [LibreOffice](https://www.libreoffice.org/download/download-libreoffice/) 后运行以下命令。工具会在生成 Word 后调用 LibreOffice 导出 PDF。
+Install [LibreOffice](https://www.libreoffice.org/download/download-libreoffice/) to generate both `dist/resume.docx` and `dist/resume.pdf` in one step.
 
 ```bash
 asu-resume build --pdf
 ```
 
-若命令行找不到 LibreOffice，可用环境变量 `SOFFICE` 指向它的可执行文件。也可以直接在 Word 中另存为 PDF。只生成 Word 不依赖 LibreOffice。
+If the generator cannot find LibreOffice, set the `SOFFICE` environment variable to the full path of its executable. You can also open the DOCX in Word and save it as a PDF. Generating the DOCX alone requires no LibreOffice installation.
 
-为不同岗位准备独立版本时，可指定配置文件和输出目录。
+To keep separate versions for different roles, choose a configuration file and an output directory for each one.
 
 ```bash
 asu-resume init private/backend.toml
 asu-resume build private/backend.toml --out-dir dist/backend --pdf
 ```
 
-## 编写配置
+## Configure your resume
 
-下面是一份完整的最小示例。每个 `[[sections]]` 定义一个栏目，紧随其后的 `[[sections.items]]` 会按顺序排入该栏目。复制条目可以添加更多项目。
+The following example is a complete `resume.toml`. Each `[[sections]]` block starts a section. Add one `[[sections.items]]` block per entry underneath it. The document follows the order of the blocks in the file.
 
 ```toml
 [profile]
-name = "陈知远"
+name = "Zhiyuan Chen"
 email = "zhiyuan@example.com"
 github = "https://github.com/example"
 
 [[sections]]
-title = "开源贡献"
+title = "Open Source Contributions"
 
 [[sections.items]]
 type = "project"
@@ -67,43 +83,47 @@ url = "https://example.org/parcelkit"
 logo = "box"
 stars = "860"
 bullets = [
-  "批量导入：按需读取下一页，将峰值内存降至 **180 MB**。",
-  "维护可运行示例，覆盖初始化、批量写入和资源释放。",
+  "Reduced peak memory usage to **180 MB** by fetching pages on demand during bulk imports.",
+  "Maintained runnable examples for client setup, batch writes, and resource cleanup.",
 ]
 ```
 
-项目标题分为 **Parcelkit ｜ Go SDK ｜ Go SDK Maintainer**，右侧独立显示 Star 数。项目名可点击，省略可选字段时分隔线也会随之隐藏。
+The project heading reads **Parcelkit | Go SDK | Go SDK Maintainer**. The project name links to its URL, and the star count aligns to the right. Omit a field to hide it and its separator.
 
-| 位置 | 字段和用途 |
-| --- | --- |
-| `[profile]` | 必填 `name`。可选 `phone`、`email`、`github`、`education` 和教育时间 `dates`。 |
-| `type = "job"` | 灰底经历栏。必填 `name`，可选 `role`、`dates`、`logo`。 |
-| `type = "project"` | 开源贡献或项目。必填 `name`，可选 `module`、`role`、`url`、`stars`、`logo`。 |
-| `type = "text"` | 纯正文，适合技能、奖项或个人简介。省略 `type` 时使用该样式。 |
-| 通用正文 | 按 `summary`、`bullets`、`note` 的顺序排列。短标签后的中文冒号让标签自动加粗，正文用 `**重点**` 加粗。 |
+| Block or entry | Required fields | Optional fields |
+| --- | --- | --- |
+| `[profile]` | `name` | `phone`, `email`, `github`, `education`, and `dates` for education |
+| `[[sections]]` | `title` and at least one item | |
+| `type = "job"` | `name` | `role`, `dates`, `logo`, and body fields |
+| `type = "project"` | `name` | `module`, `role`, `url`, `stars`, `logo`, and body fields |
+| `type = "text"` (default) | At least one body field | Omit `type` for plain text entries such as skills or awards. |
 
-- 电话、日期和 Star 数按字符串填写，例子为 `stars = "2.4k"`。Star 数手动填写，工具不会请求 GitHub。
-- 内置图标为 `office`、`layers`、`box`。自定义 Logo 用 `logo = "images/logo.png"`，路径相对配置文件，支持 PNG 和 JPEG。建议使用方形透明背景图标。
-- 编写长简历时可省略不需要的字段。配置项拼写或类型有误时，命令会指出字段位置。
+- **Body text.** Entries display `summary`, `bullets`, and `note` in that order. Use strings for the summary and note, and an array of strings for bullets. Wrap a phrase in `**double asterisks**` to make it bold. A short opening label followed by a full-width colon (`：`) is bold automatically.
+- **Numbers and links.** Quote phone numbers, dates, and star counts as strings, such as `stars = "2.4k"`. Enter star counts manually. The generator never queries GitHub. Use full HTTP or HTTPS URLs for links.
+- **Logos.** Choose a built-in icon (`office`, `layers`, or `box`) or use a PNG or JPEG file such as `logo = "images/logo.png"`. Paths are relative to the TOML file. Square PNGs with transparent backgrounds work well at heading size.
 
-## 调整版式
+If you misspell a field or supply the wrong value type, the CLI identifies the field to fix.
 
-在配置文件中单独添加或编辑 `[theme]`。以下为紧凑版参数，字号、行高、段后间距、左右边距的单位均为 pt。
+## Adjust the layout
+
+Add or edit the `[theme]` block to change the accent color, typography, and spacing. These settings produce a compact layout. All measurements are in points.
 
 ```toml
 [theme]
 accent = "1D4ED8"
-size = 9.5
-line = 13
-gap = 2
-margin = 30
+size = 9.5   # Body font size
+line = 13    # Body line height
+gap = 2      # Space after each body paragraph
+margin = 30  # Left and right page margins
 # font = "Noto Sans CJK SC"
 # latin = "Times New Roman"
 ```
 
-默认中文字体为 macOS 的苹方、Windows 的微软雅黑、Linux 的 Noto Sans CJK SC。请确保本机和导出环境安装了对应字体。示例按 A4 单页排版，内容较长时会自然分页，字体替换也可能影响换行。可先精简描述，再适当减小 `gap` 或 `line`。
+The default Chinese fonts are PingFang SC on macOS, Microsoft YaHei on Windows, and Noto Sans CJK SC on Linux. Install the selected fonts on the machine that exports the PDF to avoid unexpected line breaks.
 
-## Python 接口与测试
+The sample fits one A4 page. Longer resumes flow onto additional pages. To keep yours on one page, shorten long descriptions first, then reduce `gap` or `line` if needed.
+
+## Python API
 
 ```python
 from asu_resume import load, render
@@ -112,6 +132,15 @@ document = render(load("resume.toml"))
 document.save("resume.docx")
 ```
 
-开发时可用 `python -m pip install -e .` 安装，并运行 `python -m unittest discover -s tests -v`。单元测试不需要 LibreOffice。
+## Development
 
-内置图标来自 [Lucide](https://lucide.dev/)，已转为 PNG，许可和署名见 [图标许可](asu_resume/icons/LICENSE)。
+Install the package in editable mode and run the unit tests. The tests run without LibreOffice.
+
+```bash
+python -m pip install -e .
+python -m unittest discover -s tests -v
+```
+
+## Credits
+
+The built-in icons are PNG versions of [Lucide](https://lucide.dev/) icons. See the [icon license and attribution](asu_resume/icons/LICENSE).
