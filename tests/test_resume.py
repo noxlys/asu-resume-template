@@ -47,7 +47,13 @@ class ResumeTest(unittest.TestCase):
             main(["init", str(self.source)])
             main(["build", str(self.source), "--out-dir", str(self.root)])
         file = self.source.with_suffix(".docx")
-        self.assertGreater(len(Document(file).inline_shapes), 6)
+        doc = Document(file)
+        self.assertGreater(len(doc.inline_shapes), 6)
+        self.assertEqual(doc.core_properties.title, "Zhiyuan Chen · Resume")
+        self.assertEqual(
+            [p.text for p in doc.paragraphs if p.style.name == "Resume Section"],
+            ["Experience", "Open Source Contributions", "Technical Skills"],
+        )
         with ZipFile(file) as archive:
             xml = archive.read("word/document.xml").decode()
             self.assertIn("Parcelkit", xml)

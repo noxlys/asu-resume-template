@@ -75,10 +75,16 @@ class Layout:
         self.width = sec.page_width - sec.left_margin - sec.right_margin
         normal = self.doc.styles["Normal"]
         self.format(normal, self.size, False, INK)
-        for name in ("姓名", "联系信息", "栏目", "经历", "项目"):
+        for name in (
+            "Resume Name",
+            "Contact Details",
+            "Resume Section",
+            "Work Experience",
+            "Project Heading",
+        ):
             style = self.doc.styles.add_style(name, WD_STYLE_TYPE.PARAGRAPH)
             style.base_style = normal
-            if name == "栏目":
+            if name == "Resume Section":
                 style.element.get_or_add_pPr().append(_tag("outlineLvl", val=0))
         _bullet_style(self.doc)
 
@@ -111,7 +117,12 @@ class Layout:
         f.line_spacing = Pt(line)
         f.space_before, f.space_after = Pt(before), Pt(after)
         f.keep_together = True
-        f.keep_with_next = style in ("栏目", "姓名", "经历", "项目")
+        f.keep_with_next = style in (
+            "Resume Section",
+            "Resume Name",
+            "Work Experience",
+            "Project Heading",
+        )
         if right is not None:
             f.tab_stops.add_tab_stop(self.width - Pt(right), WD_TAB_ALIGNMENT.RIGHT)
         for setting in ("autoSpaceDE", "autoSpaceDN", "snapToGrid"):
@@ -132,10 +143,10 @@ class Layout:
     def header(self, profile):
         name = profile["name"]
         props = self.doc.core_properties
-        props.author, props.title, props.comments = name, name + " · 个人简历", ""
-        self.write(self.paragraph(22, 1, style="姓名"), name, True, 17)
+        props.author, props.title, props.comments = name, name + " · Resume", ""
+        self.write(self.paragraph(22, 1, style="Resume Name"), name, True, 17)
         if "phone" in profile or "email" in profile:
-            p = self.paragraph(13.5, style="联系信息")
+            p = self.paragraph(13.5, style="Contact Details")
             if "phone" in profile:
                 number = profile["phone"]
                 self.icon(p, ICONS / "phone.png", 9.5, -2)
@@ -154,25 +165,25 @@ class Layout:
                 )
         if "github" in profile:
             url = profile["github"]
-            p = self.paragraph(13.5, style="联系信息")
+            p = self.paragraph(13.5, style="Contact Details")
             self.icon(p, ICONS / "git.png", 10, -2)
             self.write(p, "  " + url.split("://", 1)[-1], True, 10, url=url)
         if "education" in profile:
-            p = self.paragraph(14, style="联系信息", right=0)
+            p = self.paragraph(14, style="Contact Details", right=0)
             self.icon(p, ICONS / "edu.png", 11, -3)
             self.write(p, "  " + profile["education"], size=9.5)
             if "dates" in profile:
                 self.write(p, "\t" + profile["dates"], True, 10)
 
     def section(self, title):
-        p = self.paragraph(18, 4.5, 5, "栏目")
+        p = self.paragraph(18, 4.5, 5, "Resume Section")
         border = _tag("pBdr")
         border.append(_tag("bottom", val="single", sz=8, color=self.accent, space=1))
         p._p.get_or_add_pPr().append(border)
         self.write(p, title, True, 13, self.accent)
 
     def job(self, item):
-        p = self.paragraph(19, 2.2, style="经历", right=6)
+        p = self.paragraph(19, 2.2, style="Work Experience", right=6)
         p._p.get_or_add_pPr().append(_tag("shd", fill="F3F4F6", val="clear"))
         self.write(p, "  ")
         if "logo" in item:
@@ -185,7 +196,7 @@ class Layout:
             self.write(p, "\t" + item["dates"], True, 10)
 
     def project(self, item, first):
-        p = self.paragraph(18, 3, 0 if first else 5, "项目", right=0)
+        p = self.paragraph(18, 3, 0 if first else 5, "Project Heading", right=0)
         p._p.get_or_add_pPr().append(_tag("textAlignment", val="center"))
         if "logo" in item:
             p.paragraph_format.tab_stops.add_tab_stop(Pt(14.5), WD_TAB_ALIGNMENT.LEFT)

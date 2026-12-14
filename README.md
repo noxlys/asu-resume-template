@@ -1,12 +1,12 @@
 # ASU Resume Template
 
-Build an editable Word resume and a matching PDF from one TOML file. The single-column A4 layout is designed for Chinese technical resumes, with space for internships, open-source contributions, and skills. Once installed, the generator runs offline.
+Build an editable Word resume and a matching PDF from one TOML file. The single-column A4 layout is designed for technical resumes in English or Chinese, with space for internships, open-source contributions, and skills. Once installed, the generator runs offline.
 
 [View the sample PDF](examples/resume.pdf) · [Download the Word template](examples/resume.docx?raw=true) · [Browse the sample TOML](asu_resume/example.toml)
 
-<img src="examples/preview.png" width="690" alt="One-page Chinese resume with education, two internships, two open-source projects, and technical skills">
+<img src="examples/preview.png" width="690" alt="One-page English resume with education, two internships, two open-source projects, and technical skills">
 
-The sample uses fictional experience, projects, and metrics. If you prefer to edit in Word, download the template above and replace the sample content. No installation is required.
+The default sample is in English and uses fictional experience, projects, and metrics. If you prefer to edit in Word, download the template above and replace the sample content. No installation is required.
 
 ## Quick start
 
@@ -119,7 +119,7 @@ margin = 30  # Left and right page margins
 # latin = "Times New Roman"
 ```
 
-The default Chinese fonts are PingFang SC on macOS, Microsoft YaHei on Windows, and Noto Sans CJK SC on Linux. Install the selected fonts on the machine that exports the PDF to avoid unexpected line breaks.
+The default Latin font is Times New Roman. For Chinese text, the default fonts are PingFang SC on macOS, Microsoft YaHei on Windows, and Noto Sans CJK SC on Linux. Install the selected fonts on the machine that exports the PDF to avoid unexpected line breaks.
 
 The sample fits one A4 page. Longer resumes flow onto additional pages. To keep yours on one page, shorten long descriptions first, then reduce `gap` or `line` if needed.
 
