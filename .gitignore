@@ -1,0 +1,22 @@
+# Your real resume, assets and generated files stay on this machine.
+*.toml
+!pyproject.toml
+!asu_resume/example.toml
+/private/
+/dist/
+/build/
+*.docx
+*.pdf
+*.png
+*.jpg
+*.jpeg
+!asu_resume/icons/*.png
+!examples/resume.docx
+!examples/resume.pdf
+!examples/preview.png
+.venv/
+__pycache__/
+*.egg-info/
+*.py[cod]
+.DS_Store
+.ruff_cache/
